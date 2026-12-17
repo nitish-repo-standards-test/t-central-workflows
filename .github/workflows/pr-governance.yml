@@ -1,0 +1,22 @@
+name: PR Governance
+
+on:
+  workflow_call:
+
+jobs:
+  pr-title:
+    name: Validate PR Title
+    runs-on: ubuntu-latest
+    if: "!startsWith(github.head_ref, 'hotfix/') && !startsWith(github.head_ref, 'revert-') && !startsWith(github.head_ref, 'sync/')"
+    steps:
+      - name: Check title format
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          REGEX='^(feat|fix|refactor|chore|hotfix|docs|infra|revert)(\([^)]+\))?: [a-z]'
+          if echo "$TITLE" | grep -qE "$REGEX"; then
+            echo "PR title valid: $TITLE"
+          else
+            echo "Invalid PR title: $TITLE"
+            exit 1
+          fi
